@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resident Companion</title>
+  <style>
+    body { font-family: sans-serif; background-color: #f0f0f0; color: #333; }
+    .container { max-width: 800px; margin: 0 auto; padding: 1rem; }
+    textarea, button { width: 100%; padding: 0.5rem; margin-bottom: 0.5rem; border-radius: 4px; border: 1px solid #ccc; }
+    button { cursor: pointer; background-color: #e0e0e0; }
+    button.allow { background-color: #4CAF50; color: white; }
+    button.deny { background-color: #f44336; color: white; }
+    pre { background-color: #fff; padding: 1rem; border: 1px solid #ddd; white-space: pre-wrap; word-wrap: break-word; }
+    h1, h2 { border-bottom: 2px solid #ddd; padding-bottom: 0.5rem; }
+    .status-indicator { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background-color: #f44336; margin-left: 10px; }
+    .status-indicator.allowed { background-color: #4CAF50; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Resident Companion Cockpit</h1>
+
+    <h2>Network Control</h2>
+    <div>
+      <button id="allowInternet" class="allow">Enable Internet (Temporary)</button>
+      <button id="denyInternet" class="deny">Disable Internet (Lockdown)</button>
+      <span>Status: <span id="internetStatus" class="status-indicator"></span></span>
+    </div>
+
+    <h2>Command Planner</h2>
+    <textarea id="naturalLanguageInput" rows="2">List the 5 largest files in the current directory</textarea>
+    <button id="planAndExecute">Plan & Execute</button>
+    <pre id="output"></pre>
+
+    <h2>Ingestion</h2>
+    <input type="text" id="ingestFolderInput" placeholder="Enter full path to folder to ingest">
+    <button id="ingestFolderBtn">Ingest Folder</button>
+
+    <h2>File System Events</h2>
+    <pre id="events"></pre>
+  </div>
+
+  <script>
+    // ... (previous script content)
+    const ingestFolderInput = document.getElementById('ingestFolderInput');
+    const ingestFolderBtn = document.getElementById('ingestFolderBtn');
+
+    // --- Ingestion ---
+    ingestFolderBtn.addEventListener('click', async () => {
+      const folder = ingestFolderInput.value;
+      if (!folder) {
+        alert('Please provide a folder path to ingest.');
+        return;
+      }
+      outputPre.textContent = `Requesting ingestion for: ${folder}...`;
+      try {
+        const response = await fetch('http://localhost:5050/ingest', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ folder }),
+        });
+        const data = await response.json();
+        if (data.ok) {
+          outputPre.textContent = `Ingestion complete for: ${folder}`;
+        } else {
+          outputPre.textContent = `Ingestion failed: ${data.error}`;
+        }
+      } catch (error) {
+        outputPre.textContent = `Error: ${error.message}`;
+      }
+    });
+
+    // --- Event Polling ---
+    // ... (rest of the script)
+  </script>
+</body>
+</html>
